@@ -77,6 +77,21 @@
   "LDAP {SSHA}": [
     111
   ],
+  "LDAP {SSHA256}": [
+    1411
+  ],
+  "LDAP {SSHA512}": [
+    1711
+  ],
+  "Cisco-IOS $8$ (PBKDF2-SHA256)": [
+    9200
+  ],
+  "Cisco-IOS $9$ (scrypt)": [
+    9300
+  ],
+  "JWT (HS256/384/512)": [
+    16500
+  ],
   "SHA-256-crypt": [
     7400
   ],

@@ -12,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "3.0"
+VERSION = "3.1"
 FIELDS = ("hash", "length", "status", "evidence", "hash_type", "description", "hashcat_modes")
 
 
@@ -45,6 +45,8 @@ def valid_ldap(value, validator):
     prefix, min_size, exact = {
         "ldap_sha": ("{SHA}", 20, 20),
         "ldap_ssha": ("{SSHA}", 21, None),
+        "ldap_ssha256": ("{SSHA256}", 33, None),
+        "ldap_ssha512": ("{SSHA512}", 65, None),
         "ldap_md5": ("{MD5}", 16, 16),
         "ldap_smd5": ("{SMD5}", 17, None),
     }[validator]
@@ -148,6 +150,8 @@ def main(argv=None):
     parser.add_argument("-v", "--verbose", action="store_true")
     parser.add_argument("--no-color", action="store_true")
     parser.add_argument("--update", action="store_true")
+    parser.add_argument("--list", action="store_true", dest="list_signatures",
+                        help="Yüklü imzaları ve Hashcat modlarını listele")
     parser.add_argument("-H", "--help", action="help", help="Yardımı göster")
     parser.add_argument("-V", "--version", action="version", version=f"hashknock {VERSION}")
     args = parser.parse_args(argv)
@@ -162,6 +166,13 @@ def main(argv=None):
             return 0
         signatures = load_signatures(args.signatures)
         modes = load_modes(args.hashcat_modes)
+        if args.list_signatures:
+            for sig in sorted(signatures, key=lambda s: s["name"]):
+                mode_list = modes.get(sig.get("hashcat_key", sig["name"]), [])
+                mode_text = ", ".join(map(str, mode_list)) or "-"
+                print(f"{sig['name']} [{sig.get('evidence', 'structure')}] | Hashcat: {mode_text}")
+            print(f"Toplam {len(signatures)} imza.", file=sys.stderr)
+            return 0
         if args.verbose:
             print(f"{len(signatures)} imza, {len(modes)} mode eşlemesi yüklendi.", file=sys.stderr)
         if args.file:
@@ -172,7 +183,7 @@ def main(argv=None):
         else:
             if args.output:
                 parser.error("JSON/CSV için -h veya -f ver.")
-            print("Hash Knock 3.0 | Çıkmak için exit, quit veya Ctrl+D")
+            print(f"Hash Knock {VERSION} | Çıkmak için exit, quit veya Ctrl+D")
             while True:
                 try:
                     value = input("hashknock> ")

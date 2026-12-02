@@ -40,6 +40,7 @@ Son komut etkileşimli mod açar. Çıkmak için exit, quit veya Ctrl+D kullanı
 | -s, --signatures | Özel imza JSON dosyası |
 | -m, --hashcat-modes | Özel Hashcat mode JSON dosyası |
 | -v, --verbose | Yükleme bilgisini stderr'e yaz |
+| --list | Yüklü imzaları ve Hashcat modlarını listele |
 | -H, --help | Yardım |
 | -V, --version | Sürüm |
 | --update | Mevcut temiz Git kurulumunda ff-only pull |
@@ -54,7 +55,7 @@ Algoritma için yüzde olasılık verilmez. Düz hex değerler için otomatik Ha
 
 ## Genişletme ve test
 
-signatures.json içinde her imza için name, regex, description ve evidence alanları bulunur. evidence değeri length, prefix, structure veya generic olabilir. hashcat_modes.json yalnızca doğrulanmış doğrudan uyumlu mode eşlemelerini içerir. Kendi imzanızın hem doğru hem yanlış eşleşme örneklerini test edin.
+signatures.json içinde her imza için name, regex, description ve evidence alanları bulunur. evidence değeri length, prefix, structure veya generic olabilir. hashcat_modes.json yalnızca doğrulanmış doğrudan uyumlu mode eşlemelerini içerir. Sürüm 3.1 ile Cisco-IOS `$8$` (9200), Cisco-IOS `$9$` (9300), HMAC imzalı JWT (16500) ile LDAP `{SSHA256}` (1411) ve `{SSHA512}` (1711) biçimleri eklendi; `--list` tüm yüklü imzaları gösterir. Kendi imzanızın hem doğru hem yanlış eşleşme örneklerini test edin.
 
     python3 -m unittest discover -s tests -v
 
