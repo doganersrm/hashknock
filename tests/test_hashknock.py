@@ -41,6 +41,22 @@ class DetectionTests(unittest.TestCase):
         self.check("$apr1$71850310$gh9m4xcAn3MGxogwX/ztb.", "Apache apr1", 1600)
         self.check("$1$ehAsHC4t$4IbK3fHS/H1YGtNYBrIEB1", "MD5-crypt", 500)
         self.check("$2a$08$hashcatohohohohohohohegk6PN.SFkoXxDIkacAGKFN9AF8nx.Hi", "bcrypt", 3200)
+        self.check("$8$TnGX/fE4KGHOVU$pEhnEvxrvaynpi8j4f.EMHr6M.FI8yPwktbqKvj8lrU", "Cisco-IOS $8$ (PBKDF2-SHA256)", 9200)
+        self.check("$9$2MJBozw/9R3UsU$pEhnEvxrvaynpi8j4f.EMHr6M.FI8yPwktbqKvj8lrU", "Cisco-IOS $9$ (scrypt)", 9300)
+        self.check("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.TJVA95OrM7E2cBab30RMHrHDcEfxjoYZgeFONFh7HgQ", "JWT (HS256/384/512)", 16500)
+
+    def test_salted_ldap_variants(self):
+        import base64 as _b64
+        import hashlib as _hl
+        salt = b"ldapsalt"
+        for tag, algo, name, mode in (("SSHA256", _hl.sha256, "LDAP {SSHA256}", 1411),
+                                      ("SSHA512", _hl.sha512, "LDAP {SSHA512}", 1711)):
+            digest = algo(b"secret" + salt).digest() + salt
+            value = "{%s}%s" % (tag, _b64.b64encode(digest).decode())
+            self.check(value, name, mode)
+            self.assertEqual(hashknock.analyze_hash(value, self.signatures, self.modes)["evidence"], "format")
+        # Çok kısa Base64 gövdesi doğrulamadan geçmemeli.
+        self.assertEqual(hashknock.analyze_hash("{SSHA512}" + "AAAA", self.signatures, self.modes)["status"], "no_match")
 
     def test_false_positives(self):
         for value in ("hello", "{SHA}AAAAAAAAAAAAAAAAAAAAAAAAAAAA", "$2b$99$" + "a" * 53,
