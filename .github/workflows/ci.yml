@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Söz dizimi ve JSON kontrolü
+        run: |
+          python3 -m py_compile hashknock.py tests/test_hashknock.py
+          python3 -m json.tool signatures.json > /dev/null
+          python3 -m json.tool hashcat_modes.json > /dev/null
+
+      - name: Testleri çalıştır
+        run: python3 -m unittest discover -s tests -v
